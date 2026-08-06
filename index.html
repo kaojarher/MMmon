@@ -32,24 +32,102 @@
 
     .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 10px; padding: 5px; }
 
+    /* 基本卡牌樣式 */
     .tcg-card {
       width: 90px; height: 130px; background: var(--card-bg); color: #222; border-radius: 8px; border: 2px solid #444;
       display: flex; flex-direction: column; justify-content: space-between; padding: 5px; position: relative;
       cursor: pointer; user-select: none; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; flex-shrink: 0;
+      overflow: hidden;
     }
-    .tcg-card:hover { transform: translateY(-4px); border-color: var(--accent-color); }
+    .tcg-card:hover { transform: translateY(-4px); }
     .tcg-card.active-card { width: 110px; height: 155px; border-color: var(--accent-color); box-shadow: 0 0 12px rgba(255,215,0,0.3); }
     .tcg-card.trainer { border-color: var(--trainer-color); background: var(--card-bg); }
-    .tcg-card.locked { filter: grayscale(100%) opacity(0.25); border-color: #333 !important; transform: none; }
+    .tcg-card.locked { filter: grayscale(100%) opacity(0.25); border-color: #333 !important; transform: none; box-shadow: none !important; animation: none !important; }
     
-    .c-header { display: flex; justify-content: space-between; font-size: 0.6rem; font-weight: bold; pointer-events: none; }
-    .c-emoji { font-size: 2rem; text-align: center; pointer-events: none; height: 40px; display: flex; align-items: center; justify-content: center; }
+    /* ===== 稀有度動態特效 CSS ===== */
+    
+    /* 稀有度標籤徽章 */
+    .badge-rarity {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 0.55rem;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 3px;
+      text-shadow: 0 0 2px #000;
+      z-index: 3;
+    }
+    .badge-rarity.ur { background: linear-gradient(45deg, #ff007f, #7f00ff, #00f0ff); color: #fff; }
+    .badge-rarity.ssr { background: linear-gradient(45deg, #ff9800, #ffd700); color: #000; }
+    .badge-rarity.sr { background: #9c27b0; color: #fff; }
+    .badge-rarity.r { background: #2196f3; color: #fff; }
+    .badge-rarity.c { background: #666; color: #fff; }
+
+    /* UR 特效：彩虹全息邊框與旋轉彩光 */
+    .rarity-ur {
+      border: 2px solid #ff007f !important;
+      animation: urGlow 3s linear infinite;
+    }
+    .rarity-ur::after {
+      content: '';
+      position: absolute;
+      inset: -50%;
+      background: conic-gradient(from 0deg, transparent 0 300deg, rgba(255, 255, 255, 0.8) 360deg);
+      animation: urRotate 4s linear infinite;
+      pointer-events: none;
+      opacity: 0.35;
+      mix-blend-mode: color-dodge;
+    }
+    @keyframes urGlow {
+      0% { filter: drop-shadow(0 0 6px #ff007f); border-color: #ff007f !important; }
+      33% { filter: drop-shadow(0 0 10px #00f0ff); border-color: #00f0ff !important; }
+      66% { filter: drop-shadow(0 0 6px #7f00ff); border-color: #7f00ff !important; }
+      100% { filter: drop-shadow(0 0 6px #ff007f); border-color: #ff007f !important; }
+    }
+    @keyframes urRotate {
+      100% { transform: rotate(360deg); }
+    }
+
+    /* SSR 特效：金燦璀璨與光暈脈衝 */
+    .rarity-ssr {
+      border: 2px solid #ffd700 !important;
+      animation: ssrPulse 2s ease-in-out infinite alternate;
+    }
+    @keyframes ssrPulse {
+      0% { box-shadow: 0 0 5px #ffd700, inset 0 0 4px #ff9800; border-color: #ffd700 !important; }
+      100% { box-shadow: 0 0 16px #ff9800, inset 0 0 10px #ffff00; border-color: #ffea00 !important; }
+    }
+
+    /* SR 特效：魅惑幻紫光暈 */
+    .rarity-sr {
+      border: 2px solid #a855f7 !important;
+      animation: srPulse 2.5s ease-in-out infinite alternate;
+    }
+    @keyframes srPulse {
+      0% { box-shadow: 0 0 4px #a855f7; }
+      100% { box-shadow: 0 0 12px #c084fc, inset 0 0 6px rgba(168, 85, 247, 0.4); }
+    }
+
+    /* R 特效：湛藍微光 */
+    .rarity-r {
+      border: 2px solid #3b82f6 !important;
+      box-shadow: 0 0 6px rgba(59, 130, 246, 0.5);
+    }
+
+    /* C 特效：標準灰色經典邊框 */
+    .rarity-c {
+      border: 2px solid #888888 !important;
+    }
+
+    .c-header { display: flex; justify-content: space-between; font-size: 0.6rem; font-weight: bold; pointer-events: none; z-index: 1; }
+    .c-emoji { font-size: 2rem; text-align: center; pointer-events: none; height: 40px; display: flex; align-items: center; justify-content: center; z-index: 1; }
     .c-emoji img { width: 100%; height: 100%; object-fit: contain; border-radius: 4px; }
     .tcg-card.active-card .c-emoji { font-size: 2.6rem; height: 52px; }
-    .c-name { font-size: 0.65rem; text-align: center; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
-    .c-footer { display: flex; justify-content: space-between; font-size: 0.6rem; background: rgba(0,0,0,0.6); color: #fff; padding: 2px 4px; border-radius: 3px; pointer-events: none; }
-    .badge-energy { position: absolute; top: -6px; right: -6px; background: var(--energy-color); color: #000; border-radius: 50%; width: 18px; height: 18px; font-size: 0.65rem; font-weight: bold; display: flex; align-items: center; justify-content: center; }
-    .badge-count { position: absolute; top: -6px; left: -6px; background: var(--accent-color); color: #000; border-radius: 50%; width: 20px; height: 20px; font-size: 0.7rem; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+    .c-name { font-size: 0.65rem; text-align: center; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; z-index: 1; }
+    .c-footer { display: flex; justify-content: space-between; font-size: 0.6rem; background: rgba(0,0,0,0.6); color: #fff; padding: 2px 4px; border-radius: 3px; pointer-events: none; z-index: 1; }
+    .badge-energy { position: absolute; top: -6px; right: -6px; background: var(--energy-color); color: #000; border-radius: 50%; width: 18px; height: 18px; font-size: 0.65rem; font-weight: bold; display: flex; align-items: center; justify-content: center; z-index: 3; }
+    .badge-count { position: absolute; top: -6px; left: -6px; background: var(--accent-color); color: #000; border-radius: 50%; width: 20px; height: 20px; font-size: 0.7rem; font-weight: bold; display: flex; align-items: center; justify-content: center; z-index: 3; }
 
     /* 對戰畫布與動態特效 */
     .playmat { background: #14161b; border: 2px solid #2a2e39; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; transition: transform 0.1s; }
@@ -67,7 +145,7 @@
     .modal-menu { background: #1f222a; padding: 20px; border-radius: 12px; border: 1px solid #444; max-width: 320px; width: 90%; text-align: center; }
     .modal-menu button { width: 100%; margin-top: 8px; padding: 10px; }
 
-    /* 卡牌詳情放大檢視視窗樣式：3D 舞台容器，提供透視感 */
+    /* 卡牌詳情放大檢視視窗樣式：3D 舞台容器 */
     .inspect-card-stage {
       perspective: 1200px;
       margin-bottom: 15px;
@@ -90,7 +168,7 @@
     .inspect-desc { background: rgba(0,0,0,0.06); padding: 8px; border-radius: 6px; font-size: 0.8rem; color: #444; text-align: center; position: relative; z-index: 1; }
     .inspect-stats { display: flex; justify-content: space-around; background: rgba(0,0,0,0.04); padding: 8px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; color: #222; position: relative; z-index: 1; }
 
-    /* 卡牌全息光澤層：隨滑鼠/觸控位置移動，營造 3D 立體光澤感 */
+    /* 全息光澤層 */
     .inspect-card-shine {
       position: absolute; inset: 0; z-index: 2; pointer-events: none;
       border-radius: 9px;
@@ -100,7 +178,6 @@
     }
     .inspect-card-box:hover .inspect-card-shine { opacity: 1; }
 
-    /* 開卡放大時的 3D 翻轉進場動畫 */
     .inspect-card-flip-in { animation: inspectFlipIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
     @keyframes inspectFlipIn {
       0% { opacity: 0; transform: rotateY(-100deg) scale(0.7); }
@@ -108,7 +185,6 @@
       100% { opacity: 1; transform: rotateY(0deg) scale(1); }
     }
 
-    /* 動畫樣式 */
     .pack-container { width: 150px; height: 210px; background-image: var(--pack-img); background-size: cover; background-position: center; border-radius: 12px; margin: 0 auto 15px auto; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border: 2px solid #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.35); cursor: pointer; transition: transform 0.2s; overflow: hidden; }
     .pack-container:hover { transform: scale(1.05); }
     .pack-label { background: rgba(255,255,255,0.85); color: #c2185b; font-weight: bold; font-size: 0.7rem; padding: 4px 8px; border-radius: 20px; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
@@ -158,7 +234,7 @@
       100% { transform: translate(0, 0); }
     }
 
-    /* ===== 全卡牌列印樣式 (A4 橫向滿版多頁，正面卡緊接卡背以減少裁切次數) ===== */
+    /* 列印樣式 */
     #print-sheet { display: none; }
 
     .print-page {
@@ -230,7 +306,7 @@
     </div>
   </main>
 
-  <!-- 2. 卡庫視圖 (包含一鍵售出按鈕) -->
+  <!-- 2. 卡庫視圖 -->
   <main id="view-collection" class="view-container">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; background: #181a20; padding: 10px 15px; border-radius: 8px; border: 1px solid #333; flex-wrap: wrap; gap: 10px;">
       <span style="color: #aaa; font-size: 0.85rem;">💡 點擊卡牌可查看詳情，多餘的重複卡片可一鍵變現 (每種固定保留1張)</span>
@@ -314,7 +390,7 @@
     <button onclick="closeInspectModal()" style="padding: 10px 30px; background: #fff; color: #000; font-weight: bold; border-radius: 8px;">關閉視窗</button>
   </div>
 
-  <!-- 全卡牌列印用容器：平時隱藏，僅在列印時透過 CSS 顯示 -->
+  <!-- 全卡牌列印用容器 -->
   <div id="print-sheet"></div>
 
   <script>
@@ -343,38 +419,41 @@
       "寶可夢中心": "data:image/jpeg;base64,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"
     };
 
-    // 60張標準資料庫
+    // 含有 UR, SSR, SR, R, C 稀有度的完整 60 張卡牌資料庫
     const CARD_DATABASE = [
-      { id: 'c1', name: '小草苗', emoji: '🌱', img: CARD_IMAGES['小草苗'], type: '草', stage: 'Basic', hp: 60, maxHp: 60, atk: 20, energyReq: 1, value: 3, desc: '生長在森林深處的小巧寶可夢，生命力頑強。' },
-      { id: 'c2', name: '花仙子', emoji: '🌸', img: CARD_IMAGES['花仙子'], type: '草', stage: 'Stage1', evolvesFrom: '小草苗', hp: 120, maxHp: 120, atk: 50, energyReq: 2, value: 8, desc: '由小草苗進化而成，花香能使敵人失去鬥志。' },
-      { id: 'c3', name: '毒蘑菇', emoji: '🍄', img: CARD_IMAGES['毒蘑菇'], type: '草', stage: 'Basic', hp: 70, maxHp: 70, atk: 25, energyReq: 1, value: 3, desc: '帶有微量毒素的孢子，對敵人造成穩定的打擊。' },
-      { id: 'c4', name: '古木巨人', emoji: '🪵', img: CARD_IMAGES['古木巨人'], type: '草', stage: 'Stage1', evolvesFrom: '毒蘑菇', hp: 140, maxHp: 140, atk: 60, energyReq: 2, value: 12, desc: '由毒蘑菇融合千年生長的古木進化，擁有極高防禦力。' },
-      { id: 'c5', name: '森林龍', emoji: '🐉', img: CARD_IMAGES['森林巨龍'], type: '草', stage: 'Basic', hp: 80, maxHp: 80, atk: 30, energyReq: 2, value: 5, desc: '守護密林的靈龍，攻擊夾帶猛烈的風暴。' },
+      { id: 'c1', name: '小草苗', emoji: '🌱', rarity: 'C', img: CARD_IMAGES['小草苗'], type: '草', stage: 'Basic', hp: 60, maxHp: 60, atk: 20, energyReq: 1, value: 3, desc: '生長在森林深處的小巧寶可夢，生命力頑強。' },
+      { id: 'c2', name: '花仙子', emoji: '🌸', rarity: 'SR', img: CARD_IMAGES['花仙子'], type: '草', stage: 'Stage1', evolvesFrom: '小草苗', hp: 120, maxHp: 120, atk: 50, energyReq: 2, value: 8, desc: '由小草苗進化而成，花香能使敵人失去鬥志。' },
+      { id: 'c3', name: '毒蘑菇', emoji: '🍄', rarity: 'C', img: CARD_IMAGES['毒蘑菇'], type: '草', stage: 'Basic', hp: 70, maxHp: 70, atk: 25, energyReq: 1, value: 3, desc: '帶有微亮毒素的孢子，對敵人造成穩定的打擊。' },
+      { id: 'c4', name: '古木巨人', emoji: '🪵', rarity: 'R', img: CARD_IMAGES['古木巨人'], type: '草', stage: 'Stage1', evolvesFrom: '毒蘑菇', hp: 140, maxHp: 140, atk: 60, energyReq: 2, value: 12, desc: '由毒蘑菇融合千年生長的古木進化，擁有極高防禦力。' },
+      { id: 'c5', name: '森林龍', emoji: '🐉', rarity: 'SSR', img: CARD_IMAGES['森林巨龍'], type: '草', stage: 'Basic', hp: 80, maxHp: 80, atk: 30, energyReq: 2, value: 15, desc: '守護密林的靈龍，攻擊夾帶猛烈的風暴。' },
 
-      { id: 'c6', name: '小火苗', emoji: '🔥', img: CARD_IMAGES['小火苗'], type: '火', stage: 'Basic', hp: 50, maxHp: 50, atk: 30, energyReq: 1, value: 3, desc: '尾巴燃燒著溫暖火焰，情緒高漲時火焰會變大。' },
-      { id: 'c7', name: '噴火獸', emoji: '🌋', img: CARD_IMAGES['噴火獸'], type: '火', stage: 'Stage1', evolvesFrom: '小火苗', hp: 130, maxHp: 130, atk: 70, energyReq: 2, value: 10, desc: '由小火苗進化，能噴出灼熱高溫的岩漿火焰。' },
-      { id: 'c8', name: '火狐狸', emoji: '🦊', img: CARD_IMAGES['火狐狸'], type: '火', stage: 'Basic', hp: 60, maxHp: 60, atk: 25, energyReq: 1, value: 3, desc: '敏捷的高山狐狸，喜愛收集溫暖的火種。' },
-      { id: 'c9', name: '九尾狐', emoji: '🦊', img: CARD_IMAGES['九尾狐'], type: '火', stage: 'Stage1', evolvesFrom: '火狐狸', hp: 110, maxHp: 110, atk: 60, energyReq: 2, value: 8, desc: '傳說中擁有神奇火療魔法與毀滅打擊的靈獸。' },
-      { id: 'c10', name: '鳳凰', emoji: '🦅', img: CARD_IMAGES['鳳凰火神'], type: '火', stage: 'Basic', hp: 90, maxHp: 90, atk: 40, energyReq: 2, value: 15, desc: '浴火重生的神聖鳥類，羽毛泛著絢麗的光澤。' },
+      { id: 'c6', name: '小火苗', emoji: '🔥', rarity: 'C', img: CARD_IMAGES['小火苗'], type: '火', stage: 'Basic', hp: 50, maxHp: 50, atk: 30, energyReq: 1, value: 3, desc: '尾巴燃燒著溫暖火焰，情緒高漲時火焰會變大。' },
+      { id: 'c7', name: '噴火獸', emoji: '🌋', rarity: 'SR', img: CARD_IMAGES['噴火獸'], type: '火', stage: 'Stage1', evolvesFrom: '小火苗', hp: 130, maxHp: 130, atk: 70, energyReq: 2, value: 10, desc: '由小火苗進化，能噴出灼熱高溫的岩漿火焰。' },
+      { id: 'c8', name: '火狐狸', emoji: '🦊', rarity: 'C', img: CARD_IMAGES['火狐狸'], type: '火', stage: 'Basic', hp: 60, maxHp: 60, atk: 25, energyReq: 1, value: 3, desc: '敏捷的高山狐狸，喜愛收集溫暖的火種。' },
+      { id: 'c9', name: '九尾狐', emoji: '🦊', rarity: 'R', img: CARD_IMAGES['九尾狐'], type: '火', stage: 'Stage1', evolvesFrom: '火狐狸', hp: 110, maxHp: 110, atk: 60, energyReq: 2, value: 8, desc: '傳說中擁有神奇火療魔法與毀滅打擊的靈獸。' },
+      { id: 'c10', name: '鳳凰火神', emoji: '🦅', rarity: 'UR', img: CARD_IMAGES['鳳凰火神'], type: '火', stage: 'Basic', hp: 100, maxHp: 100, atk: 50, energyReq: 2, value: 25, desc: '浴火重生的神聖神獸，羽毛泛著耀眼的彩虹光芒。' },
 
-      { id: 'c11', name: '水滴仔', emoji: '💧', img: CARD_IMAGES['水滴仔'], type: '水', stage: 'Basic', hp: 70, maxHp: 70, atk: 20, energyReq: 1, value: 3, desc: '由純淨水分子凝結而成的可愛寶可夢。' },
-      { id: 'c12', name: '深海鯨', emoji: '🐳', img: CARD_IMAGES['深海鯨'], type: '水', stage: 'Stage1', evolvesFrom: '水滴仔', hp: 150, maxHp: 150, atk: 60, energyReq: 3, value: 12, desc: '龐大的海洋霸主，一擊能引發劇烈的海浪。' },
-      { id: 'c13', name: '熱帶魚', emoji: '🐠', img: CARD_IMAGES['熱帶魚'], type: '水', stage: 'Basic', hp: 50, maxHp: 50, atk: 20, energyReq: 1, value: 3, desc: '色彩斑斕，游速極快，常在珊瑚礁中嬉戲。' },
-      { id: 'c14', name: '大鯊魚', emoji: '🦈', img: CARD_IMAGES['大鯊魚'], type: '水', stage: 'Stage1', evolvesFrom: '熱帶魚', hp: 120, maxHp: 120, atk: 65, energyReq: 2, value: 8, desc: '由熱帶魚突變進化，咬合力極強的海洋獵手。' },
-      { id: 'c15', name: '極光龍', emoji: '🧊', img: CARD_IMAGES['極光龍'], type: '水', stage: 'Basic', hp: 85, maxHp: 85, atk: 35, energyReq: 2, value: 10, desc: '棲息於極地的寒冰龍，吐出的息吹能凍結一切。' },
+      { id: 'c11', name: '水滴仔', emoji: '💧', rarity: 'C', img: CARD_IMAGES['水滴仔'], type: '水', stage: 'Basic', hp: 70, maxHp: 70, atk: 20, energyReq: 1, value: 3, desc: '由純淨水分子凝結而成的可愛寶可夢。' },
+      { id: 'c12', name: '深海鯨', emoji: '🐳', rarity: 'SSR', img: CARD_IMAGES['深海鯨'], type: '水', stage: 'Stage1', evolvesFrom: '水滴仔', hp: 150, maxHp: 150, atk: 60, energyReq: 3, value: 18, desc: '龐大的海洋霸主，一擊能引發劇烈的海浪。' },
+      { id: 'c13', name: '熱帶魚', emoji: '🐠', rarity: 'C', img: CARD_IMAGES['熱帶魚'], type: '水', stage: 'Basic', hp: 50, maxHp: 50, atk: 20, energyReq: 1, value: 3, desc: '色彩斑斕，游速極快，常在珊瑚礁中嬉戲。' },
+      { id: 'c14', name: '大鯊魚', emoji: '🦈', rarity: 'R', img: CARD_IMAGES['大鯊魚'], type: '水', stage: 'Stage1', evolvesFrom: '熱帶魚', hp: 120, maxHp: 120, atk: 65, energyReq: 2, value: 8, desc: '由熱帶魚突變進化，咬合力極強的海洋獵手。' },
+      { id: 'c15', name: '極光龍', emoji: '🧊', rarity: 'UR', img: CARD_IMAGES['極光龍'], type: '水', stage: 'Basic', hp: 90, maxHp: 90, atk: 45, energyReq: 2, value: 25, desc: '棲息於極地的寒冰龍，吐出的息吹能凍結萬物。' },
 
-      { id: 'c16', name: '小雷雲', emoji: '🌩️', img: CARD_IMAGES['小雷雲'], type: '雷', stage: 'Basic', hp: 50, maxHp: 50, atk: 35, energyReq: 1, value: 3, desc: '積雲中產生的電擊精靈，身體隨時帶有靜電。' },
-      { id: 'c17', name: '雷霆神', emoji: '⚡', img: CARD_IMAGES['雷霆神'], type: '雷', stage: 'Stage1', evolvesFrom: '小雷雲', hp: 110, maxHp: 110, atk: 80, energyReq: 2, value: 12, desc: '掌控高壓閃電的神靈，給予對手毀滅性的打擊。' },
-      { id: 'c18', name: '電光豹', emoji: '🐆', img: CARD_IMAGES['電光豹'], type: '雷', stage: 'Basic', hp: 65, maxHp: 65, atk: 30, energyReq: 1, value: 3, desc: '奔跑時速度快如閃電，瞬間發射高壓電擊。' },
+      { id: 'c16', name: '小雷雲', emoji: '🌩️', rarity: 'C', img: CARD_IMAGES['小雷雲'], type: '雷', stage: 'Basic', hp: 50, maxHp: 50, atk: 35, energyReq: 1, value: 3, desc: '積雲中產生的電擊精靈，身體隨時帶有靜電。' },
+      { id: 'c17', name: '雷霆神', emoji: '⚡', rarity: 'SSR', img: CARD_IMAGES['雷霆神'], type: '雷', stage: 'Stage1', evolvesFrom: '小雷雲', hp: 110, maxHp: 110, atk: 80, energyReq: 2, value: 18, desc: '掌控高壓閃電的神靈，給予對手毀滅性的打擊。' },
+      { id: 'c18', name: '電光豹', emoji: '🐆', rarity: 'R', img: CARD_IMAGES['電光豹'], type: '雷', stage: 'Basic', hp: 65, maxHp: 65, atk: 30, energyReq: 1, value: 5, desc: '奔跑時速度快如閃電，瞬間發射高壓電擊。' },
 
-      { id: 't1', name: '博士的研究', emoji: '🧪', img: CARD_IMAGES['博士的研究'], type: '支援者', isTrainer: true, effect: 'draw3', description: '抽 3 張牌', value: 5, desc: '大師級的學術研究支援者，能立即從牌組補充 3 張卡牌資源。' },
-      { id: 't2', name: '寶可夢中心', emoji: '🏥', img: CARD_IMAGES['寶可夢中心'], type: '支援者', isTrainer: true, effect: 'heal60', description: '恢復戰鬥場 60 HP', value: 5, desc: '溫馨的醫療中心，為你戰鬥場上的寶可夢全面恢復 60 點生命值。' }
+      { id: 't1', name: '博士的研究', emoji: '🧪', rarity: 'SR', img: CARD_IMAGES['博士的研究'], type: '支援者', isTrainer: true, effect: 'draw3', description: '抽 3 張牌', value: 8, desc: '大師級的學術研究支援者，能立即從牌組補充 3 張卡牌資源。' },
+      { id: 't2', name: '寶可夢中心', emoji: '🏥', rarity: 'R', img: CARD_IMAGES['寶可夢中心'], type: '支援者', isTrainer: true, effect: 'heal60', description: '恢復戰鬥場 60 HP', value: 5, desc: '溫馨的醫療中心，為你戰鬥場上的寶可夢全面恢復 60 點生命值。' }
     ];
 
+    // 自動擴充庫補滿 60 張卡牌（隨機指派稀有度）
+    const rarities = ['C', 'C', 'C', 'R', 'R', 'SR', 'SSR', 'UR'];
     while (CARD_DATABASE.length < 60) {
       const idx = CARD_DATABASE.length + 1;
       const base = CARD_DATABASE[(idx - 1) % 18];
-      CARD_DATABASE.push({ ...base, id: 'c_auto_' + idx, desc: `自動擴充卡牌包系列款第 ${idx} 號實體卡。` });
+      const r = rarities[Math.floor(Math.random() * rarities.length)];
+      CARD_DATABASE.push({ ...base, id: 'c_auto_' + idx, rarity: r, desc: `自動擴充卡牌包系列款第 ${idx} 號實體卡。` });
     }
 
     let playerData = { coins: 100, inventory: {} };
@@ -435,11 +514,11 @@
       reader.readAsText(file);
     }
 
-    /* --- 集滿全卡後列印卡牌 PDF (A4 橫向滿版多頁，每張正面卡緊接一張卡背，減少裁切刀數) --- */
+    /* --- 全卡列印 --- */
     function buildPrintSheet() {
       const sheet = document.getElementById('print-sheet');
       sheet.innerHTML = '';
-      const pairsPerPage = 4; // 4欄 x 2列，每列剛好排2組「正面+卡背」，彼此緊鄰不跨行
+      const pairsPerPage = 4;
       const cards = CARD_DATABASE;
       const totalPages = Math.ceil(cards.length / pairsPerPage);
 
@@ -449,7 +528,6 @@
         page.className = 'print-page';
 
         slice.forEach(card => {
-          // 卡片正面
           const front = document.createElement('div');
           front.className = 'print-card';
           const imgHtml = card.img
@@ -457,23 +535,21 @@
             : `<div style="font-size:28pt;">${card.emoji || ''}</div>`;
           const bottomHtml = card.isTrainer
             ? `<div class="print-card-desc">${card.description || ''}</div>`
-            : `<div class="print-card-stats">❤️ ${card.hp}　⚔️ ${card.atk}</div>`;
+            : `<div class="print-card-stats">❤️ ${card.hp} ⚔️ ${card.atk}</div>`;
           front.innerHTML = `
-            <div class="print-card-type">${card.type}${card.stage ? ' · ' + card.stage : ''}</div>
+            <div class="print-card-type">${card.type}${card.stage ? ' · ' + card.stage : ''} [${card.rarity || 'C'}]</div>
             <div class="print-card-img">${imgHtml}</div>
             <div class="print-card-name">${card.name}</div>
             ${bottomHtml}
           `;
           page.appendChild(front);
 
-          // 緊接在正面卡右邊的卡背 (商店抽卡包裝樣式)，用 <img> 確保列印必定顯示圖片
           const back = document.createElement('div');
           back.className = 'print-card-back';
           back.innerHTML = `<img src="${PACK_IMAGE}">`;
           page.appendChild(back);
         });
 
-        // 若最後一頁不足4組，補上空白格保持版面完整
         for (let i = slice.length; i < pairsPerPage; i++) {
           const blankFront = document.createElement('div');
           blankFront.className = 'print-card print-card-blank';
@@ -582,7 +658,6 @@
       }
     }
 
-    /* 新增：一鍵售出重複卡片功能 */
     function sellDuplicateCards() {
       let totalEarned = 0;
       let totalSoldCards = 0;
@@ -613,12 +688,18 @@
       alert(`🎉 成功售出 ${totalSoldCards} 張重複卡片，獲得 💰 +${totalEarned} 金幣！`);
     }
 
+    /* 渲染包含稀有度特效的 DOM */
     function createCardDOM(card, count = 0, isLocked = false, isTradeable = false, isActive = false) {
       const el = document.createElement('div');
-      el.className = `tcg-card ${isActive ? 'active-card' : ''} ${card.isTrainer ? 'trainer' : ''} ${isLocked ? 'locked' : ''}`;
+      const rClass = card.rarity ? `rarity-${card.rarity.toLowerCase()}` : 'rarity-c';
+      el.className = `tcg-card ${rClass} ${isActive ? 'active-card' : ''} ${card.isTrainer ? 'trainer' : ''} ${isLocked ? 'locked' : ''}`;
+      
+      const rarityBadge = card.rarity ? `<div class="badge-rarity ${card.rarity.toLowerCase()}">${card.rarity}</div>` : '';
+
       el.innerHTML = `
         ${count > 1 ? `<div class="badge-count">x${count}</div>` : ''}
         ${card.energy > 0 ? `<div class="badge-energy">⚡${card.energy}</div>` : ''}
+        ${rarityBadge}
         <div class="c-header"><span>${card.type}</span><span>${card.stage || ''}</span></div>
         <div class="c-emoji">${card.img ? `<img src="${card.img}" alt="${card.name}">` : card.emoji}</div>
         <div class="c-name">${card.name}</div>
@@ -629,26 +710,27 @@
       if (isTradeable && count > 0) {
         const sellBtn = document.createElement('button');
         sellBtn.innerText = `賣 (+💰${card.value})`;
-        sellBtn.style.cssText = 'font-size:0.6rem; margin-top:2px; padding:2px;';
+        sellBtn.style.cssText = 'font-size:0.6rem; margin-top:2px; padding:2px; z-index:3;';
         sellBtn.onclick = (e) => { e.stopPropagation(); sellCard(card.id, card.value); };
         el.appendChild(sellBtn);
       }
       return el;
     }
 
-    /* 卡牌大圖與說明彈窗 (Inspect Card) */
+    /* 卡牌大圖詳情彈窗 */
     function openInspectModal(cardId) {
       const card = CARD_DATABASE.find(c => c.id === cardId);
       if (!card) return;
 
       const container = document.getElementById('inspect-card-content');
-      container.className = `inspect-card-box ${card.isTrainer ? 'trainer' : ''} inspect-card-flip-in`;
+      const rClass = card.rarity ? `rarity-${card.rarity.toLowerCase()}` : 'rarity-c';
+      container.className = `inspect-card-box ${rClass} ${card.isTrainer ? 'trainer' : ''} inspect-card-flip-in`;
       const ownedCount = playerData.inventory[card.id] || 0;
 
       container.innerHTML = `
         <div class="inspect-header">
           <span>屬性: ${card.type}</span>
-          <span>${card.stage || '支援者'}</span>
+          <span>稀有度: <b>[${card.rarity || 'C'}]</b></span>
         </div>
         <div class="inspect-emoji">${card.img ? `<img src="${card.img}" alt="${card.name}">` : card.emoji}</div>
         <div class="inspect-title">${card.name}</div>
@@ -659,7 +741,7 @@
         <div class="inspect-stats">
           ${card.isTrainer ? `<span>出售價值: 💰${card.value}</span>` : `<span>❤️ HP: ${card.hp}</span><span>⚔️ 傷害: ${card.atk}</span><span>⚡ 能量: ${card.energyReq}</span>`}
         </div>
-        <div style="font-size: 0.75rem; text-align: center; color: #888; margin-top: 5px;">
+        <div style="font-size: 0.75rem; text-align: center; color: #888; margin-top: 5px; z-index: 1;">
           持有數量: ${ownedCount} 張
         </div>
         <div class="inspect-card-shine"></div>
@@ -668,8 +750,6 @@
       document.getElementById('inspect-modal').classList.add('active');
       initInspectCardTilt(container);
 
-      // 進場翻轉動畫（forwards 模式）結束後移除 class，
-      // 否則動畫效果會持續覆蓋 JS 設定的傾斜 transform，導致滑鼠移動時卡片看起來只有光澤變化、沒有真正傾斜。
       container.addEventListener('animationend', function onFlipEnd() {
         container.classList.remove('inspect-card-flip-in');
         container.removeEventListener('animationend', onFlipEnd);
@@ -681,18 +761,17 @@
       teardownInspectCardTilt();
     }
 
-    /* 卡牌 3D 傾斜互動：依滑鼠/觸控位置即時計算 rotateX/rotateY，並同步移動光澤層 */
     let _inspectTiltHandlers = null;
     function initInspectCardTilt(cardEl) {
       teardownInspectCardTilt();
       const stage = document.getElementById('inspect-card-stage');
       const shine = cardEl.querySelector('.inspect-card-shine');
-      const maxTilt = 16; // 最大傾斜角度
+      const maxTilt = 16;
 
       function applyTilt(clientX, clientY) {
         const rect = cardEl.getBoundingClientRect();
-        const px = (clientX - rect.left) / rect.width;  // 0~1
-        const py = (clientY - rect.top) / rect.height;  // 0~1
+        const px = (clientX - rect.left) / rect.width;
+        const py = (clientY - rect.top) / rect.height;
         const rotateY = (px - 0.5) * maxTilt * 2;
         const rotateX = (0.5 - py) * maxTilt * 2;
         cardEl.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.04)`;
@@ -745,7 +824,7 @@
       });
     }
 
-    /* --- TCG 規矩對戰邏輯 --- */
+    /* --- 對戰邏輯 --- */
     function initTCGBattle() {
       gameState = {
         turn: 'player',
@@ -812,7 +891,7 @@
       const card = gameState.player.hand[index];
       const container = document.getElementById('action-buttons-container');
       container.innerHTML = '';
-      document.getElementById('action-card-title').innerText = `${card.emoji} ${card.name}`;
+      document.getElementById('action-card-title').innerText = `${card.emoji} ${card.name} [${card.rarity || 'C'}]`;
 
       const btnInspect = document.createElement('button');
       btnInspect.innerText = '🔍 查看卡牌詳情與說明';
